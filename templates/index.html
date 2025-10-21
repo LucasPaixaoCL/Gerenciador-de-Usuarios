@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gerenciador de Usuários</title>
+
+  <!-- set tema ANTES de renderizar (evita flash) -->
+  <script>
+    (function () {
+      const ls = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (ls === 'dark' || (!ls && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <!-- Tailwind CDN com dark mode -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: "#eef2ff", 100: "#e0e7ff", 600: "#4f46e5", 700: "#4338ca" }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased dark:bg-slate-900 dark:text-slate-100">
+  <!-- fundo decorativo -->
+  <div class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 h-96 w-[60rem] rounded-full
+                bg-gradient-to-tr from-brand-100 via-blue-100 to-indigo-100 blur-3xl opacity-70
+                dark:from-indigo-900/40 dark:via-blue-900/30 dark:to-slate-900/20 dark:opacity-60">
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-10 bg-white/70 backdrop-blur border-b border-slate-200/60
+                 dark:bg-slate-900/70 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
+      <a href="{{ url_for('index') }}" class="text-2xl font-black tracking-tight">
+        <span class="bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+          Gerenciador de Usuários
+        </span>
+      </a>
+
+      <!-- Toggle Dark/Light -->
+      <button id="themeToggle" class="rounded-full p-2 border border-slate-200 bg-white text-slate-700
+               hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500
+               dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        aria-label="Alternar tema">
+        <!-- ícone sol (claro) -->
+        <svg class="h-5 w-5 block dark:hidden" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM12 2a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 18a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1Zm10-8a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1ZM4 12a1 1 0 0 1-1 1H2a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1Zm14.95 7.536a1 1 0 0 1-1.414 0l-.707-.707a1 1 0 1 1 1.414-1.415l.707.708a1 1 0 0 1 0 1.414ZM6.172 6.172a1 1 0 0 1-1.414 0l-.707-.707A1 1 0 1 1 5.465 4.05l.707.707a1 1 0 0 1 0 1.414Zm12.02-1.414a1 1 0 0 1 0 1.414l-.707.707a1 1 0 0 1-1.415-1.414l.708-.707a1 1 0 0 1 1.414 0ZM6.172 17.828a1 1 0 0 1-1.414 0l-.707-.708a1 1 0 0 1 1.414-1.414l.707.707a1 1 0 0 1 0 1.415Z" />
+        </svg>
+        <!-- ícone lua (escuro) -->
+        <svg class="h-5 w-5 hidden dark:block" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 md:px-6 py-8 space-y-8">
+    <!-- Cadastro -->
+    <section class="bg-white/90 backdrop-blur rounded-2xl shadow-sm ring-1 ring-slate-200
+                    dark:bg-slate-900/80 dark:ring-slate-800">
+      <div class="p-6 border-b border-slate-200/70 dark:border-slate-800">
+        <h2 class="text-lg font-semibold">Cadastrar novo usuário</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Crie um registro rápido. É só digitar e enviar.
+        </p>
+      </div>
+      <div class="p-6">
+        <form action="{{ url_for('create') }}" method="post" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <span
+              class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400 dark:text-slate-500">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 12c2.97 0 5.4-2.43 5.4-5.4C17.4 3.63 14.97 1.2 12 1.2S6.6 3.63 6.6 6.6 9.03 12 12 12Zm0 2.4c-3.72 0-11.4 1.86-11.4 5.58V22.8h22.8v-2.82c0-3.72-7.68-5.58-11.4-5.58Z" />
+              </svg>
+            </span>
+            <input type="text" name="name" placeholder="Nome do usuário" required class="w-full rounded-xl border border-slate-300 bg-white px-10 py-2.5 text-sm shadow-sm
+                     focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30
+                     dark:bg-slate-800 dark:border-slate-700 dark:placeholder-slate-400" />
+          </div>
+          <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600
+                   px-5 py-2.5 text-white text-sm font-semibold shadow
+                   hover:from-indigo-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
+                   dark:focus:ring-offset-slate-900">
+            Criar
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Lista -->
+    <section class="bg-white/90 backdrop-blur rounded-2xl shadow-sm ring-1 ring-slate-200 overflow-hidden
+                    dark:bg-slate-900/80 dark:ring-slate-800">
+      <div class="px-6 pt-6">
+        <div class="flex items-end justify-between">
+          <div>
+            <h2 class="text-lg font-semibold">Usuários</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Edição inline e exclusão por linha.</p>
+          </div>
+          {% if data %}
+          <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600
+                          dark:bg-slate-800 dark:text-slate-300">
+            {{ data|length }} registro(s)
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500
+                       dark:bg-slate-800/70 dark:text-slate-400">
+              <th class="px-6 py-3 border-b border-slate-200 dark:border-slate-800">#</th>
+              <th class="px-6 py-3 border-b border-slate-200 dark:border-slate-800">Nome</th>
+              <th class="px-6 py-3 border-b border-slate-200 dark:border-slate-800 w-64">Ações</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            {% if data and data|length > 0 %}
+            {% for row in data %}
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/70">
+              <!-- posicao 1..N calculada no SELECT -->
+              <td class="px-6 py-4 font-medium text-slate-700 dark:text-slate-200">{{ row[2] }}</td>
+              <td class="px-6 py-4">
+                <form action="{{ url_for('update') }}" method="post" class="flex items-center gap-3">
+                  <!-- id real escondido -->
+                  <input type="hidden" name="id" value="{{ row[0] }}" />
+                  <input type="text" name="name" value="{{ row[1] }}" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2
+                             focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30
+                             dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" />
+                  <button type="submit" class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-2 text-white font-medium shadow
+                             hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <!-- pencil -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20"
+                      fill="currentColor">
+                      <path
+                        d="M13.586 3.586a2 2 0 0 1 2.828 2.828l-8.486 8.486a2 2 0 0 1-.878.51l-3.284.821a.75.75 0 0 1-.91-.91l.82-3.285a2 2 0 0 1 .511-.878l8.486-8.486z" />
+                    </svg>
+                    Atualizar
+                  </button>
+                </form>
+              </td>
+              <td class="px-6 py-4">
+                <form action="{{ url_for('delete') }}" method="post"
+                  onsubmit="return confirm('Excluir ID {{ row[0] }}?');" class="inline">
+                  <input type="hidden" name="id" value="{{ row[0] }}" />
+                  <button type="submit" class="inline-flex items-center rounded-lg bg-rose-600 px-3 py-2 text-white font-medium shadow
+                             hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    <!-- trash -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20"
+                      fill="currentColor">
+                      <path fill-rule="evenodd"
+                        d="M8.5 3A1.5 1.5 0 0 0 7.085 4H5a1 1 0 1 0 0 2h10a1 1 0 1 0 0-2h-2.085A1.5 1.5 0 0 0 11.5 3h-3zM6 8a1 1 0 1 1 2 0v6a1 1 0 1 1-2 0V8zm6-1a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0V8a1 1 0 0 0-1-1z"
+                        clip-rule="evenodd" />
+                      <path d="M4 7h12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z" />
+                    </svg>
+                    Excluir
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="3" class="px-6 py-10 text-center">
+                <div class="mx-auto w-fit rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-4 text-slate-500
+                              dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                  Nenhum registro ainda. Cadastre o primeiro acima. 🚀
+                </div>
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn?.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+  </script>
+</body>
+
+</html>
